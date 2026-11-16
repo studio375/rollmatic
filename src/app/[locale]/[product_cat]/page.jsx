@@ -1,12 +1,13 @@
 import BigText from "@/components/Library/Big Text/bigText";
 import Breadcrumbs from "@/components/Library/Breadcrumbs/breadcrumbs";
 import Faq from "@/components/Library/Faq/faq";
+import GravityForm from "@/components/Library/Gravity Form/gravityForm";
 import Paragraph from "@/components/Library/Paragraph/paragraph";
 import ProductLoop from "@/components/Library/Product Loop/productLoop";
 import { fetchAPI, getAllSlugs } from "@/helpers/api/fetch-api";
 import { buildMetadata } from "@/helpers/seo/metadata";
 import { routing } from "@/i18n/routing";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 
@@ -41,6 +42,10 @@ export default async function Page({ params }) {
     ? cat.acf.immagine_testata
     : cat.acf.immagine_categoria;
   imgTestata = imgTestata || cat.img_testata_parent;
+  var form = await fetchAPI('forms/1', {
+      lang:locale
+  }, true);
+  const t = await getTranslations('strings');
   return (
     <>
       <Breadcrumbs items={[{ label: cat.name }]} />
@@ -72,6 +77,13 @@ export default async function Page({ params }) {
         </div>
       </section>
       <ProductLoop catFilters={catChild} products={products} />
+      {cat.parent==0 && <section className="big-boxed s:mt-5 mb-12 max-s:mb-7 relative z-[10] flex items-start flex-col gap-[115px] max-m:gap-5">
+          <div className="divisor"></div>
+          <div className={`flex items-start w-full relative max-m:flex-col max-m:gap-3`}>
+              <BigText className={`m:w-[calc(100%/3)] !text-[36px] !font-bold`} Tag="h3">{t("Richiedi informazioni")}</BigText>
+              <GravityForm className={`m:!w-[calc(200%/3)]`} formObject={form} forcedPageTitle={cat.name} />
+          </div>
+      </section>}
       {cat.acf.faq && cat.acf.faq.length > 0 ? (
         <section className="my-10 max-m:my-5 px-[75px] max-xl:px-3 min-[1920px]:!px-[3vw] relative flex flex-col items-start gap-5">
           <BigText Tag="h2" className="classic-title">

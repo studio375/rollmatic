@@ -12,7 +12,7 @@ import { fadeAnimation } from '@/helpers/animations';
 import { getClientIp } from '@/helpers/getIp';
 import { useStore } from '@/store/useStore';
 
-export default function GravityForm({formObject, ...props}){
+export default function GravityForm({formObject, forcedPageTitle = null, ...props}){
     const router = useRouter();
     const {register, handleSubmit, setValue, watch, formState: { errors }} = useForm();
     const formRef = useRef(null);
@@ -22,6 +22,14 @@ export default function GravityForm({formObject, ...props}){
     const turnstileRef = useRef(null);
     const widgetIdRef = useRef(null);
     const locale = useLocale();
+    const {setCurrentPageTitle, setFormHtmlValue} = useStore();
+
+    useEffect(() => {
+      if(forcedPageTitle){
+        setCurrentPageTitle(forcedPageTitle);
+        setFormHtmlValue(forcedPageTitle);  
+      }
+    }, [forcedPageTitle]);
 
     var fields = formObject.fields;
     var printFields = fields.map(field => {
