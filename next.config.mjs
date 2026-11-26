@@ -24,6 +24,13 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: "/",
+        has: [{ type: "query", key: "sn" }],
+        destination: "https://rollmatic.tecnoscan.it/",
+        permanent: false, // 302, poi true per il 301
+        locale: false,
+      },
       // ===== ITALIANO (locale di default, senza prefisso) (93) =====
       {
         source: "/cookie-policy",
