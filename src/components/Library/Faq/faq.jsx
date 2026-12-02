@@ -1,6 +1,7 @@
 "use client"
 import { useEffect, useRef } from "react"
 import Paragraph from "../Paragraph/paragraph"
+import Script from "next/script";
 
 function handleClickFaq(faq, index){
     var singleLine = faq.children[index];
@@ -15,8 +16,43 @@ function handleClickFaq(faq, index){
 
 export default function Faq({faq}){
     const ref = useRef([]);
+
+    const toPlainText = (value) => {
+        if (typeof value !== 'string') return '';
+        return value
+            .replace(/<[^>]*>/g, ' ')
+            .replace(/&nbsp;/gi, ' ')
+            .replace(/&amp;/gi, '&')
+            .replace(/&quot;/gi, '"')
+            .replace(/&#039;|&apos;/gi, "'")
+            .replace(/\s+/g, ' ')
+            .trim();
+    };
+
+    const faqPage = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: (Array.isArray(faq) ? faq : [])
+            .map((elem) => ({
+                '@type': 'Question',
+                name: toPlainText(elem?.domanda),
+                acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: toPlainText(elem?.risposta),
+                },
+            }))
+            .filter((elem) => elem.name && elem.acceptedAnswer.text),
+    };
+
+    console.log(faqPage);
     
-    return <div ref={ref} className="flex flex-col items-start w-full">
+    return <>
+        {faqPage.mainEntity.length > 0 && (
+            <Script id="faq-schema" type="application/ld+json" strategy="afterInteractive">
+                {JSON.stringify(faqPage)}
+            </Script>
+        )}
+        <div ref={ref} className="flex flex-col items-start w-full">
         {
             faq.map((elem, index) => {
                 return <div onClick={() => handleClickFaq(ref.current, index)} key={index} className="single-line w-full py-2 border-b-[1px] border-b-[var(--color-primary)] [&:first-child]:border-t-[1px] [&:first-child]:border-t-[var(--color-primary)] cursor-pointer transition-all duration-500 [&:hover:not(.open)]:py-[25px]">
@@ -36,5 +72,6 @@ export default function Faq({faq}){
                 </div>
             })
         }
-    </div>
+        </div>
+    </>
 }
