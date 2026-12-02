@@ -43,8 +43,6 @@ export default function Faq({faq}){
             }))
             .filter((elem) => elem.name && elem.acceptedAnswer.text),
     };
-
-    console.log(faqPage);
     
     return <>
         {faqPage.mainEntity.length > 0 && (
