@@ -84,6 +84,13 @@ export default async function Page({ params }) {
               <GravityForm className={`m:!w-[calc(200%/3)]`} formObject={form} forcedPageTitle={cat.name} />
           </div>
       </section>}
+      {
+        cat.acf.paragrafo_descrizione_aggiuntiva && <section className="px-[75px] max-xl:px-3 min-[1920px]:!px-[3vw] relative z-[10]">
+          <Paragraph className="text-[var(--color-foreground)] w-1/2 max-s:w-full">
+            {cat.acf.paragrafo_descrizione_aggiuntiva}
+          </Paragraph>
+        </section>
+      }
       {cat.acf.faq && cat.acf.faq.length > 0 ? (
         <section className="my-10 max-m:my-5 px-[75px] max-xl:px-3 min-[1920px]:!px-[3vw] relative flex flex-col items-start gap-5">
           <BigText Tag="h2" className="classic-title">

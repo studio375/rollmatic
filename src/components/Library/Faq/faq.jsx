@@ -44,6 +44,7 @@ export default function Faq({faq}){
             .filter((elem) => elem.name && elem.acceptedAnswer.text),
     };
     
+
     return <>
         {faqPage.mainEntity.length > 0 && (
             <Script id="faq-schema" type="application/ld+json" strategy="afterInteractive">
