@@ -15,6 +15,16 @@ import { ScrollTrigger } from "@/lib/gsap";
 import Table from "@/components/Library/Table/table";
 import Faq from "@/components/Library/Faq/faq";
 
+const heroClass = 'h-[calc(100vh-200px)] w-auto max-s:w-full max-s:h-auto max-s:max-h-[calc(100vh-200px)] object-cover max-s:object-contain relative object-bottom';
+
+function acfImage(img, alt){
+    return img?.url ? {src: img.url, width: img.width, height: img.height, alt: img.alt || alt} : null;
+}
+
+function wpImage(media, alt){
+    return media?.source_url ? {src: media.source_url, width: media.media_details?.width, height: media.media_details?.height, alt: media.alt_text || alt} : null;
+}
+
 export default function ProductPage({prodotto, cat=[...cat], formObject = null}){
     const [open, setOpen] = useState(false);
     const [drawsHeight, setDrawsHeight] = useState(0);
@@ -59,11 +69,14 @@ export default function ProductPage({prodotto, cat=[...cat], formObject = null})
         {title: t("Passo lame"), acf_key: 'passo_lame'},
         {title: t("Dimensione massima pane"), acf_key: 'dimensione_max_pane'},
     ].filter((elem) => prodotto.acf[elem.acf_key] > 0);
+    const featured = wpImage(prodotto._embedded?.['wp:featuredmedia']?.[0], prodotto.title.rendered);
+    const heroDesktop = acfImage(prodotto.acf.immagine_testata, prodotto.title.rendered) || featured;
+    const heroMobile = featured && featured.src !== heroDesktop?.src ? featured : null;
     return <>
         <Breadcrumbs items={[{href:mainCat?.slug, label: mainCat?.name}, {href:childCat?.slug, label: childCat?.name}, {label: prodotto.title.rendered}]} />
         <section className="w-full relative h-auto py-8 testata-product flex flex-col items-center max-s:gap-5 max-mobileHeader:pt-13">
-            {/* {prodotto._embedded['wp:featuredmedia'] && <Image className='h-[calc(100%-200px)] w-auto object-cover absolute left-1/2 bottom-12 -translate-x-1/2 object-bottom' src={prodotto._embedded['wp:featuredmedia'][0].source_url} width={prodotto._embedded['wp:featuredmedia'][0].media_details.width} height={prodotto._embedded['wp:featuredmedia'][0].media_details.height} alt={prodotto._embedded['wp:featuredmedia'][0].alt_text || prodotto.title.rendered}/>} */}
-            {prodotto.acf.immagine_testata && <Image className='h-[calc(100vh-200px)] w-auto max-s:w-full max-s:h-auto max-s:max-h-[calc(100vh-200px)] object-cover max-s:object-contain relative object-bottom' src={prodotto.acf.immagine_testata.url} width={prodotto.acf.immagine_testata.width} height={prodotto.acf.immagine_testata.height} alt={prodotto.acf.immagine_testata.alt || prodotto.title.rendered}/>}
+            {heroDesktop && <Image {...heroDesktop} alt={heroDesktop.alt} className={`${heroClass}${heroMobile ? ' max-s:hidden' : ''}`} sizes="(max-width: 767px) 100vw, 60vw" priority />}
+            {heroMobile && <Image {...heroMobile} alt={heroMobile.alt} className={`${heroClass} hidden max-s:block`} sizes="100vw" priority />}
             <div className={`boxed relative -mt-8 max-[1700px]:-m-2 w-full flex items-end justify-between max-[1700px]:flex-col max-[1700px]:items-start max-[1700px]:gap-3`}>
                 <div className={`w-[40%] max-[1700px]:w-full`}>
                     <BigText className="no-animation h3 max-xs:!text-[16px] sub" Tag="h2">{childCat?.name}</BigText>
