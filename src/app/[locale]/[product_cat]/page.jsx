@@ -106,15 +106,13 @@ export default async function Page({ params }) {
 }
 
 export async function generateStaticParams() {
-  const params = [];
-  for (const locale of routing.locales) {
-    const slugs = await getAllSlugs("categoria", locale);
-    for (const { slug, id } of slugs) {
-      const product_cat = slug;
-      params.push({ locale, product_cat });
-    }
-  }
-  return params;
+  const byLocale = await Promise.all(
+    routing.locales.map(async (locale) => {
+      const slugs = await getAllSlugs("categoria", locale);
+      return slugs.map(({ slug }) => ({ locale, product_cat: slug }));
+    }),
+  );
+  return byLocale.flat();
 }
 
 export async function generateMetadata({ params }) {
@@ -122,6 +120,7 @@ export async function generateMetadata({ params }) {
   setRequestLocale(locale);
   const page = await fetchAPI("categoria", {
     slug: product_cat,
+    acf_format: "standard",
     lang: locale,
   });
 

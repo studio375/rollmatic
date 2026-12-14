@@ -93,6 +93,7 @@ export async function generateMetadata({ params }) {
     lang: locale,
     slug: slug,
     acf_format: "standard",
+    _embed: true,
   });
   return buildMetadata({
     yoast: page?.yoast_head_json,
@@ -104,12 +105,11 @@ export async function generateMetadata({ params }) {
 }
 
 export async function generateStaticParams() {
-  const params = [];
-  for (const locale of routing.locales) {
-    const slugs = await getAllSlugs("settore", locale);
-    for (const { slug, id } of slugs) {
-      params.push({ locale, slug });
-    }
-  }
-  return params;
+  const byLocale = await Promise.all(
+    routing.locales.map(async (locale) => {
+      const slugs = await getAllSlugs("settore", locale);
+      return slugs.map(({ slug }) => ({ locale, slug }));
+    }),
+  );
+  return byLocale.flat();
 }

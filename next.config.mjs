@@ -20,7 +20,6 @@ const nextConfig = {
         pathname: "/wp-content/uploads/**", // This is for WP
       },
     ],
-    
   },
   async redirects() {
     return [
